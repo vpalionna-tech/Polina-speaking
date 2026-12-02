@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teen English Studio — A2+/B1 Interactive Lesson</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Підключення іконок Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Підключення Canvas Confetti для приємного візуального відгуку -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; /* slate-950 */
+            color: #f1f5f9; /* slate-100 */
+            overflow-x: hidden;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        /* Плавне обертання колеса фортуни */
+        #wheel-svg {
+            transition: transform 2.6s cubic-bezier(0.15, 0.85, 0.2, 1);
+        }
+
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-fuchsia-500 selection:text-white pb-14">
+
+    <!-- =====================================================================
+         ВЕРХНЯ ПАНЕЛЬ (HEADER + ПРОГРЕС + НАВІГАЦІЯ ЕТАПІВ)
+    ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-fuchsia-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/20">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                                Teen English Studio
+                            </h1>
+                            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                A2+ / B1
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            90–120 хв інтерактиву • Візуальні підказки (Scaffolding) без тиску
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Лічильник впевненості (Confidence XP) -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-900 border border-slate-800 px-4 py-2 rounded-2xl flex items-center gap-2.5">
+                        <i data-lucide="flame" class="w-5 h-5 text-amber-400 fill-amber-400"></i>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                                Confidence Score
+                            </div>
+                            <div id="xp-display" class="text-sm font-black text-amber-300">0 XP</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Навігація по 4 секціях уроку -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <button onclick="switchTab('warmup')" id="tab-warmup" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>1. Warm-up & Vibe</span>
+                    </span>
+                    <span class="text-[11px] opacity-80">15–20m</span>
+                </button>
+
+                <button onclick="switchTab('wheel')" id="tab-wheel" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                        <span>2. Word Wheel</span>
+                    </span>
+                    <span class="text-[11px] opacity-80">25–30m</span>
+                </button>
+
+                <button onclick="switchTab('grammar')" id="tab-grammar" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        <span>3. Real Grammar</span>
+                    </span>
+                    <span class="text-[11px] opacity-80">25–30m</span>
+                </button>
+
+                <button onclick="switchTab('fluency')" id="tab-fluency" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>4. Speaking Sprint</span>
+                    </span>
+                    <span class="text-[11px] opacity-80">20–30m</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         ОСНОВНИЙ КОНТЕНТ УРОКУ
+    ===================================================================== -->
+    <main id="main-content" class="max-w-6xl mx-auto px-4 pt-6">
+        <!-- Контент рендериться динамічно через JavaScript -->
+    </main>
+
+    <!-- М'яке сповіщення про XP -->
+    <div id="xp-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+        <div class="bg-slate-900 border border-amber-500/40 text-amber-300 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-sm font-extrabold">
+            <span>✨</span>
+            <span id="xp-toast-text">+15 XP</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. НАВЧАЛЬНІ ДАНІ ДЛЯ РІВНЯ A2+ / B1 (ПІДЛІТКОВІ ТЕМИ ТА SCAFFOLDING)
+        // ============================================================================
+        const WARMUP_CARDS = [
+            {
+                id: 1,
+                tag: 'Vibe Check ✨',
+                type: 'Mood & Energy',
+                question: 'If your mood today were a weather forecast or a song genre, what would it be and why?',
+                optionA: 'Lo-fi chill rain 🌧️🎧',
+                optionB: 'Upbeat pop sunshine ☀️🎶',
+                hints: [
+                    'Honestly, my mood right now feels like... because...',
+                    'I’ve had a pretty busy/chill week, so I’d choose...',
+                    'It depends on the time of day, right now I feel...'
+                ],
+                vocab: ['exhausted (виснажена)', 'cozy (затишний)', 'overwhelmed (перевантажена)', 'energized (заряджена)']
+            },
+            {
+                id: 2,
+                tag: 'Social Media & Trends 📱',
+                type: 'Would You Rather',
+                question: 'Would you rather give up all social media (TikTok, Instagram, YouTube) for a month, or never listen to music for a month?',
+                optionA: 'No Social Media for 30 days 📵',
+                optionB: 'No Music for 30 days 🔇',
+                hints: [
+                    'Without a doubt, I’d rather give up... because...',
+                    'I can’t imagine my daily routine without...',
+                    'On the one hand... on the other hand...'
+                ],
+                vocab: ['addictive (затягуючий)', 'essential (необхідний)', 'distracting (відволікаючий)', 'stay connected (бути на зв’язку)']
+            },
+            {
+                id: 3,
+                tag: 'Movies & Series 🎬',
+                type: 'This or That',
+                question: 'Do you prefer watching a movie without knowing anything about it, or watching trailers and reading reviews first?',
+                optionA: 'Go in completely blind 🫣',
+                optionB: 'Watch trailers & check ratings 🔍',
+                hints: [
+                    'Usually, I prefer to... because I hate spoilers.',
+                    'I don’t want to waste my time, so I always...',
+                    'If a friend recommends it, I usually...'
+                ],
+                vocab: ['plot twist (поворот сюжету)', 'worth watching (варте перегляду)', 'overhyped (переоцінений)', 'spoilers (спойлери)']
+            },
+            {
+                id: 4,
+                tag: 'Friendship & Psychology 🧠',
+                type: 'Dilemma',
+                question: 'Would you rather have one super close best friend who knows everything about you, or a big group of fun friends to hang out with?',
+                optionA: 'One ride-or-die best friend 👯‍♀️',
+                optionB: 'A large, fun friend group 🎉',
+                hints: [
+                    'Personally, I value deep trust more, so I’d choose...',
+                    'Having a big group sounds fun, however...',
+                    'I feel more comfortable when I’m around...'
+                ],
+                vocab: ['trustworthy (надійний)', 'on the same wavelength (на одній хвилі)', 'introverted (інтровертний)', 'supportive (підтримуючий)']
+            },
+            {
+                id: 5,
+                tag: 'Dream Travel ✈️',
+                type: 'Would You Rather',
+                question: 'If you got a free plane ticket tomorrow, would you fly to a huge futuristic city like Tokyo, or a peaceful aesthetic place like the Swiss Alps?',
+                optionA: 'Neon streets of Tokyo 🗼',
+                optionB: 'Aesthetic mountains & lakes 🏔️',
+                hints: [
+                    'If I had the chance, I’d definitely fly to...',
+                    'I’ve always wanted to experience the vibe of...',
+                    'It depends on who I’m traveling with, but...'
+                ],
+                vocab: ['breathtaking (захоплюючий дух)', 'vibrant (яскравий/живий)', 'peaceful (спокійний)', 'bucket list (список мрій)']
+            }
+        ];
+
+        const WHEEL_WORDS = [
+            {
+                word: 'overrated',
+                pos: 'adjective',
+                ua: 'переоцінений (не такий крутий, як усі кажуть)',
+                example: 'Honestly, I think that new viral drink is totally overrated.',
+                starter: 'In my opinion, [something] is overrated because...',
+                color: '#EC4899'
+            },
+            {
+                word: 'binge-watch',
+                pos: 'verb',
+                ua: 'дивитися серіал запоєм (багато серій поспіль)',
+                example: 'Last weekend I binge-watched the entire season in two days!',
+                starter: 'The last show I binge-watched was... and it was...',
+                color: '#8B5CF6'
+            },
+            {
+                word: 'awkward',
+                pos: 'adjective',
+                ua: 'ніяковий / незручний (про ситуацію або паузу)',
+                example: 'It was so awkward when I waved at someone who wasn’t waving at me.',
+                starter: 'An awkward moment happens when...',
+                color: '#6366F1'
+            },
+            {
+                word: 'figure out',
+                pos: 'phrasal verb',
+                ua: 'розібратися, зрозуміти, знайти рішення',
+                example: 'It took me a while to figure out how to edit videos properly.',
+                starter: 'I’m still trying to figure out how to...',
+                color: '#0EA5E9'
+            },
+            {
+                word: 'worth it',
+                pos: 'phrase',
+                ua: 'варте того (витраченого часу чи зусиль)',
+                example: 'Waking up at 5 AM for the sunrise was 100% worth it.',
+                starter: 'Even though it was difficult, it was totally worth it because...',
+                color: '#10B981'
+            },
+            {
+                word: 'deal with',
+                pos: 'phrasal verb',
+                ua: 'справлятися з чимось (стресом, проблемою)',
+                example: 'Listening to loud music helps me deal with school stress.',
+                starter: 'When I feel stressed, I usually deal with it by...',
+                color: '#F59E0B'
+            },
+            {
+                word: 'confident',
+                pos: 'adjective',
+                ua: 'впевнений у собі',
+                example: 'She feels much more confident when she speaks English with friends.',
+                starter: 'I feel most confident when I...',
+                color: '#F97316'
+            },
+            {
+                word: 'regret',
+                pos: 'verb / noun',
+                ua: 'шкодувати про щось',
+                example: 'I never regret spending money on good books or travel.',
+                starter: 'One thing I don’t regret at all is...',
+                color: '#EF4444'
+            },
+            {
+                word: 'achieve',
+                pos: 'verb',
+                ua: 'досягати (мети, успіху)',
+                example: 'If you practice a little every day, you can achieve big goals.',
+                starter: 'A goal I really want to achieve this year is...',
+                color: '#14B8A6'
+            },
+            {
+                word: 'judge',
+                pos: 'verb',
+                ua: 'осуджувати / судити (когось за зовнішність чи смаки)',
+                example: 'Don’t judge a book by its cover—or a person by their playlist!',
+                starter: 'People shouldn’t judge others for...',
+                color: '#A855F7'
+            }
+        ];
+
+        const GRAMMAR_SCENARIOS = [
+            {
+                id: 1,
+                mode: 'experience',
+                badge: 'Life Experience • Present Perfect vs Past Simple',
+                question: 'Have you ever stayed up all night just to finish a book, game, or series? When did it happen?',
+                formulaTip: 'Start with "Yes, I have! / No, I haven’t." → Then switch to Past Simple ("Last summer, I stayed up until 4 AM because...") for details!',
+                starters: [
+                    'Yes, I’ve actually done that a few times! Last year, I...',
+                    'No, I haven’t stayed up all night yet, because I usually...',
+                    'I’ve never finished a whole series in one night, but once I...'
+                ],
+                quickCheck: {
+                    prompt: 'Choose the most natural continuation:',
+                    sentence: '"I ______ Stranger Things three times, and I ______ the final episode last Friday."',
+                    options: [
+                        { text: 'have watched / watched', correct: true, explanation: 'Spot on! "Three times" = life experience (Present Perfect), "last Friday" = specific past time (Past Simple).' },
+                        { text: 'watched / have watched', correct: false, explanation: 'Almost! Remember: "last Friday" is a finished time in the past, so it needs Past Simple (watched).' }
+                    ]
+                }
+            },
+            {
+                id: 2,
+                mode: 'experience',
+                badge: 'Travel & Memories • Present Perfect vs Past Simple',
+                question: 'What is the most unusual food or drink you have ever tried? Where did you try it and did you like it?',
+                formulaTip: 'Experience = "The weirdest thing I’ve ever tried is..." → Story = "I tried it in... and it tasted..."',
+                starters: [
+                    'The most unusual thing I’ve ever tried is...',
+                    'I tried it when we went to... Honestly, it tasted...',
+                    'I haven’t tried anything super weird yet, though I’d love to try...'
+                ],
+                quickCheck: {
+                    prompt: 'Fix the sentence naturally:',
+                    sentence: '"______ you ever ______ sushi with mango? I ______ it two weeks ago!"',
+                    options: [
+                        { text: 'Have ... tried / tried', correct: true, explanation: 'Yes! "Ever" triggers Present Perfect, while "two weeks ago" needs Past Simple.' },
+                        { text: 'Did ... try / have tried', correct: false, explanation: 'Careful with "two weeks ago" — specific time markers always love Past Simple!' }
+                    ]
+                }
+            },
+            {
+                id: 3,
+                mode: 'hypothetical',
+                badge: 'Dream Scenarios • Second Conditional',
+                question: 'If you could swap lives with any fictional character or celebrity for 24 hours, who would you choose and what would you do?',
+                formulaTip: 'Formula: If I + Past Simple ("If I were / If I could..."), I would + verb ("I would definitely...").',
+                starters: [
+                    'If I could swap lives with someone for a day, I’d choose...',
+                    'First, I would... and then I’d probably...',
+                    'If I were [character], I wouldn’t... because...'
+                ],
+                quickCheck: {
+                    prompt: 'Build the dream sentence:',
+                    sentence: '"If I ______ a million followers on TikTok, I ______ my own aesthetic brand."',
+                    options: [
+                        { text: 'had / would launch', correct: true, explanation: 'Nailed it! Imaginary situation now: If + Past Simple (had), would + base verb (would launch).' },
+                        { text: 'have / will launch', correct: false, explanation: 'That’s First Conditional (very likely). For big daydreams, use "had / would launch"!' }
+                    ]
+                }
+            },
+            {
+                id: 4,
+                mode: 'hypothetical',
+                badge: 'Superpowers & Choices • Second Conditional',
+                question: 'If you had a pause button for real life (everyone freezes except you for 1 hour a day), how would you use it?',
+                formulaTip: 'Keep it smooth: "If I had a pause button, I would use it to..."',
+                starters: [
+                    'If I had a pause button for real life, I’d definitely use it to...',
+                    'During exams or busy mornings, I would...',
+                    'Honestly, I wouldn’t use it for anything crazy, I’d just...'
+                ],
+                quickCheck: {
+                    prompt: 'Pick the natural B1 structure:',
+                    sentence: '"I ______ much less stressed if school ______ at 10 AM instead of 8 AM."',
+                    options: [
+                        { text: 'would feel / started', correct: true, explanation: 'Awesome! Notice how "would" goes in the result part, and Past Simple ("started") stays right after "if".' },
+                        { text: 'would feel / would start', correct: false, explanation: 'Classic trap! Never put "would" right after "if" — use Past Simple ("started") there.' }
+                    ]
+                }
+            }
+        ];
+
+        const CHALLENGE_PROMPTS = [
+            {
+                topic: 'Unpopular Opinion 🔥',
+                prompt: 'Share one "unpopular opinion" you have about movies, fashion, music, or food — and defend it!',
+                targetWords: ['overrated', 'judge', 'worth it'],
+                starters: [
+                    'Don’t judge me, but I think... is completely overrated.',
+                    'Everyone seems to love..., however in my opinion...',
+                    'Instead of..., I think... is much more worth it.'
+                ]
+            },
+            {
+                topic: 'Advice to 10-Year-Old Me 💌',
+                prompt: 'If you could send a 45-second voice note to yourself at age 10, what advice would you give?',
+                targetWords: ['confident', 'deal with', 'regret'],
+                starters: [
+                    'If I could talk to my younger self, I would tell her to be more confident about...',
+                    'Don’t stress too much about..., you’ll figure out how to deal with it.',
+                    'You won’t regret...'
+                ]
+            },
+            {
+                topic: 'The Perfect Weekend Recharge 🌿',
+                prompt: 'Describe your dream weekend with zero homework and unlimited budget. What have you always wanted to do?',
+                targetWords: ['binge-watch', 'achieve', 'figure out'],
+                starters: [
+                    'If I had a completely free weekend, I’d start by...',
+                    'I’ve always wanted to..., so I’d finally...',
+                    'In the evening, I’d just relax and binge-watch...'
+                ]
+            }
+        ];
+
+        // ============================================================================
+        // 2. СТАН ДОДАТКУ
+        // ============================================================================
+        const state = {
+            activeTab: 'warmup',
+            confidenceXP: 0,
+            completedItems: new Set(),
+
+            // Секція 1
+            warmupIndex: 0,
+            showWarmupHint: false,
+            selectedWarmupChoice: null,
+
+            // Секція 2
+            wheelRotation: 0,
+            isSpinning: false,
+            currentWordObj: WHEEL_WORDS[0],
+            wheelTaskStep: 1,
+            studentSentence: '',
+            spunWordsHistory: new Set(),
+
+            // Секція 3
+            grammarFilter: 'all',
+            grammarIndex: 0,
+            showGrammarStarters: true,
+            grammarQuizAnswer: null,
+
+            // Секція 4
+            challengeIndex: 0,
+            timerSeconds: 60,
+            timerRunning: false,
+            timerInterval: null,
+            usedTargetWords: new Set(),
+            notesScratchpad: ''
+        };
+
+        // ============================================================================
+        // 3. ДОПОМІЖНІ ФУНКЦІЇ (ОЗВУЧКА, XP, КОНФЕТТІ)
+        // ============================================================================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+            utterance.pitch = 1.05;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        let toastTimer = null;
+        function awardXP(amount, itemKey = null) {
+            if (itemKey && state.completedItems.has(itemKey)) return;
+            state.confidenceXP += amount;
+            if (itemKey) state.completedItems.add(itemKey);
+
+            document.getElementById('xp-display').textContent = `${state.confidenceXP} XP`;
+
+            const toast = document.getElementById('xp-toast');
+            document.getElementById('xp-toast-text').textContent = `+${amount} Confidence XP!`;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 1800);
+        }
+
+        function escapeQuotes(str) {
+            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        // ============================================================================
+        // 4. НАВІГАЦІЯ ПО ВКЛАДКАХ
+        // ============================================================================
+        function switchTab(tabName) {
+            // Зупиняємо таймер при переході зі вкладки Fluency
+            if (state.timerRunning) {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+            }
+            state.activeTab = tabName;
+            updateHeaderTabs();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeaderTabs() {
+            const tabStyles = {
+                warmup: 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white shadow-md shadow-fuchsia-500/20',
+                wheel: 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-indigo-500/20',
+                grammar: 'bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-500/20',
+                fluency: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20'
+            };
+            const inactiveStyle = 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800';
+
+            ['warmup', 'wheel', 'grammar', 'fluency'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = `nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all ${
+                    state.activeTab === t ? tabStyles[t] : inactiveStyle
+                }`;
+            });
+        }
+
+        // ============================================================================
+        // 5. РЕНДЕРИНГ СЕКЦІЙ
+        // ============================================================================
+        function renderApp() {
+            const container = document.getElementById('main-content');
+            if (state.activeTab === 'warmup') {
+                container.innerHTML = renderWarmupSection();
+            } else if (state.activeTab === 'wheel') {
+                container.innerHTML = renderWheelSection();
+            } else if (state.activeTab === 'grammar') {
+                container.innerHTML = renderGrammarSection();
+            } else if (state.activeTab === 'fluency') {
+                container.innerHTML = renderFluencySection();
+            }
+            lucide.createIcons();
+        }
+
+        // ----------------------------------------------------------------------------
+        // СЕКЦІЯ 1: WARM-UP & VIBE CHECK
+        // ----------------------------------------------------------------------------
+        function renderWarmupSection() {
+            const card = WARMUP_CARDS[state.warmupIndex];
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <span>✨ Warm-up & Vibe Check</span>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300">
+                                    Картка ${state.warmupIndex + 1} з ${WARMUP_CARDS.length}
+                                </span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                                Обирай варіант, тисни <b>«Need a hint?»</b>, якщо потрібна опора для старту речення, і ділися думкою!
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            ${WARMUP_CARDS.map((c, idx) => `
+                                <button onclick="selectWarmupCard(${idx})"
+                                    class="w-8 h-8 rounded-xl font-bold text-xs transition-all ${
+                                        state.warmupIndex === idx
+                                        ? 'bg-fuchsia-600 text-white scale-105'
+                                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                                    }">
+                                    ${idx + 1}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">
+                                ${card.tag} • ${card.type}
+                            </span>
+                            <button onclick="speakText('${escapeQuotes(card.question)}')"
+                                class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i data-lucide="volume-2" class="w-4 h-4 text-fuchsia-400"></i>
+                                <span>Listen to question</span>
+                            </button>
+                        </div>
+
+                        <h3 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-snug mb-6">
+                            ${card.question}
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            ${[card.optionA, card.optionB].map(opt => {
+                                const isSelected = state.selectedWarmupChoice === opt;
+                                return `
+                                    <button onclick="chooseWarmupOption('${escapeQuotes(opt)}')"
+                                        class="p-5 rounded-2xl border-2 text-left transition-all flex items-center justify-between ${
+                                            isSelected
+                                            ? 'bg-fuchsia-600/20 border-fuchsia-500 text-white shadow-lg shadow-fuchsia-500/10'
+                                            : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-300'
+                                        }">
+                                        <span class="text-base sm:text-lg font-bold">${opt}</span>
+                                        ${isSelected ? '<i data-lucide="check-circle-2" class="w-6 h-6 text-fuchsia-400 shrink-0"></i>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="border-t border-slate-800/80 pt-5 flex flex-wrap items-center justify-between gap-4">
+                            <button onclick="toggleWarmupHint()"
+                                class="px-5 py-3 rounded-2xl font-bold text-sm flex items-center gap-2 transition-all ${
+                                    state.showWarmupHint
+                                    ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
+                                    : 'bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'
+                                }">
+                                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                                <span>${state.showWarmupHint ? 'Hide Sentence Starters' : 'Need a hint? (Початки речень)'}</span>
+                            </button>
+
+                            <button onclick="nextWarmupCard()"
+                                class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center gap-2 transition">
+                                <span>${state.warmupIndex + 1 < WARMUP_CARDS.length ? 'Next Card (+15 XP)' : 'Go to Word Wheel 🎡'}</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        ${state.showWarmupHint ? `
+                            <div class="mt-5 bg-slate-950/90 border border-amber-500/30 rounded-2xl p-5 space-y-4 animate-fadeIn">
+                                <div>
+                                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2 flex items-center gap-1.5">
+                                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                        <span>Sentence Starters (Обери один початок і продовж думку):</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                                        ${card.hints.map(hint => `
+                                            <button onclick="speakText('${escapeQuotes(hint.replace('...', ''))}')"
+                                                class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left text-sm text-slate-200 font-medium flex items-start justify-between gap-2 group">
+                                                <span>“${hint}”</span>
+                                                <i data-lucide="volume-2" class="w-4 h-4 text-slate-500 group-hover:text-amber-400 shrink-0 mt-0.5"></i>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-2">
+                                        Useful Vocabulary (Корисні слова для відповіді):
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${card.vocab.map(v => `
+                                            <span onclick="speakText('${escapeQuotes(v.split(' (')[0])}')"
+                                                class="cursor-pointer px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-200 text-xs font-bold hover:bg-sky-500/20">
+                                                ${v} 🔊
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectWarmupCard(idx) {
+            state.warmupIndex = idx;
+            state.showWarmupHint = false;
+            state.selectedWarmupChoice = null;
+            renderApp();
+        }
+
+        function chooseWarmupOption(opt) {
+            state.selectedWarmupChoice = opt;
+            awardXP(15, `warmup-${WARMUP_CARDS[state.warmupIndex].id}`);
+            renderApp();
+        }
+
+        function toggleWarmupHint() {
+            state.showWarmupHint = !state.showWarmupHint;
+            renderApp();
+        }
+
+        function nextWarmupCard() {
+            awardXP(15, `warmup-done-${WARMUP_CARDS[state.warmupIndex].id}`);
+            if (state.warmupIndex + 1 < WARMUP_CARDS.length) {
+                state.warmupIndex++;
+                state.showWarmupHint = false;
+                state.selectedWarmupChoice = null;
+                renderApp();
+            } else {
+                switchTab('wheel');
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // СЕКЦІЯ 2: INTERACTIVE WORD WHEEL
+        // ----------------------------------------------------------------------------
+        function renderWheelSection() {
+            const wordObj = state.currentWordObj;
+            const total = WHEEL_WORDS.length;
+            const angle = 360 / total;
+
+            const sectorsSVG = WHEEL_WORDS.map((item, idx) => {
+                const startAngle = idx * angle - 90;
+                const endAngle = startAngle + angle;
+                const startRad = (Math.PI * startAngle) / 180;
+                const endRad = (Math.PI * endAngle) / 180;
+
+                const x1 = 100 + 96 * Math.cos(startRad);
+                const y1 = 100 + 96 * Math.sin(startRad);
+                const x2 = 100 + 96 * Math.cos(endRad);
+                const y2 = 100 + 96 * Math.sin(endRad);
+
+                const textAngle = startAngle + angle / 2;
+                const textRad = (Math.PI * textAngle) / 180;
+                const tx = 100 + 60 * Math.cos(textRad);
+                const ty = 100 + 60 * Math.sin(textRad);
+
+                return `
+                    <g>
+                        <path d="M 100 100 L ${x1} ${y1} A 96 96 0 0 1 ${x2} ${y2} Z"
+                              fill="${item.color}" stroke="#0f172a" stroke-width="1.5" />
+                        <text x="${tx}" y="${ty}" fill="#ffffff" font-size="7.2" font-weight="800"
+                              text-anchor="middle" dominant-baseline="middle"
+                              transform="rotate(${textAngle}, ${tx}, ${ty})">
+                            ${item.word}
+                        </text>
+                    </g>
+                `;
+            }).join('');
+
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-white">🎡 Interactive Word Wheel (B1 Teen Vocabulary)</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">
+                                Крути колесо, слухай слово та виконай 3 кроки: <b>Значення → Готовий шаблон → Власне речення</b>.
+                            </p>
+                        </div>
+                        <div class="text-xs font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-3.5 py-2 rounded-xl">
+                            Активовано слів: ${state.spunWordsHistory.size} / ${WHEEL_WORDS.length}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Ліва колонка: Колесо -->
+                        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col items-center justify-center relative">
+                            <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-amber-400 z-20 mb-[-10px] drop-shadow-lg"></div>
+
+                            <div class="relative w-72 h-72 sm:w-80 sm:h-80 my-2">
+                                <svg id="wheel-svg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl"
+                                     style="transform: rotate(${state.wheelRotation}deg);">
+                                    ${sectorsSVG}
+                                    <circle cx="100" cy="100" r="18" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" />
+                                </svg>
+                            </div>
+
+                            <button onclick="spinWordWheel()" id="spin-btn"
+                                class="mt-4 w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-95">
+                                <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                                <span>SPIN THE WHEEL!</span>
+                            </button>
+                        </div>
+
+                        <!-- Права колонка: Опрацювання слова -->
+                        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">
+                                        Target Vocabulary • ${wordObj.pos}
+                                    </span>
+                                    <div class="flex items-center gap-3 mt-1">
+                                        <h3 class="text-3xl sm:text-4xl font-black text-white">${wordObj.word}</h3>
+                                        <button onclick="speakText('${escapeQuotes(wordObj.word)}')"
+                                            class="p-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30"
+                                            title="Послухати вимову">
+                                            <i data-lucide="volume-2" class="w-5 h-5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                                    ${[
+                                        { step: 1, label: '1. Meaning' },
+                                        { step: 2, label: '2. Starter' },
+                                        { step: 3, label: '3. Your Turn' }
+                                    ].map(s => `
+                                        <button onclick="setWheelStep(${s.step})"
+                                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                                                state.wheelTaskStep === s.step
+                                                ? 'bg-indigo-600 text-white'
+                                                : 'text-slate-400 hover:text-white'
+                                            }">
+                                            ${s.label}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            ${state.wheelTaskStep === 1 ? `
+                                <div class="space-y-4">
+                                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                                        <div class="text-xs text-slate-400 font-bold mb-1">Переклад / Значення:</div>
+                                        <div class="text-lg font-extrabold text-amber-300">${wordObj.ua}</div>
+                                    </div>
+
+                                    <div class="bg-indigo-950/30 border border-indigo-500/25 rounded-2xl p-4">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs text-indigo-300 font-bold">Приклад у живій мові:</span>
+                                            <button onclick="speakText('${escapeQuotes(wordObj.example)}')"
+                                                class="text-xs font-bold text-indigo-300 hover:text-white flex items-center gap-1">
+                                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Listen
+                                            </button>
+                                        </div>
+                                        <p class="text-base sm:text-lg font-semibold text-white">“${wordObj.example}”</p>
+                                    </div>
+
+                                    <button onclick="setWheelStep(2)"
+                                        class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center gap-2">
+                                        <span>Step 2: See Sentence Starter</span>
+                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+
+                            ${state.wheelTaskStep === 2 ? `
+                                <div class="space-y-4">
+                                    <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-5">
+                                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">
+                                            Використай цей каркас, щоб не шукати перші слова:
+                                        </div>
+                                        <p class="text-lg sm:text-xl font-extrabold text-white">“${wordObj.starter}”</p>
+                                    </div>
+                                    <p class="text-xs text-slate-400">
+                                        💡 Прочитай початок вголос і закінчи його своєю ідеєю про фільми, школу, друзів або соцмережі.
+                                    </p>
+                                    <button onclick="setWheelStep(3)"
+                                        class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2">
+                                        <span>Step 3: Write / Save Your Sentence (+20 XP)</span>
+                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+
+                            ${state.wheelTaskStep === 3 ? `
+                                <div class="space-y-4">
+                                    <label class="block text-xs font-bold text-slate-300">
+                                        Запиши своє речення зі словом <span class="text-amber-300">“${wordObj.word}”</span> (або проговори вголос із викладачем):
+                                    </label>
+                                    <textarea id="student-sentence-input" rows="3"
+                                        oninput="state.studentSentence = this.value"
+                                        placeholder="Наприклад: ${wordObj.starter}"
+                                        class="w-full rounded-2xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none p-3.5 text-sm text-white placeholder-slate-600">${state.studentSentence}</textarea>
+                                    <button onclick="completeWordTurn()"
+                                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                        <span>Done! Spin Next Word (+20 XP)</span>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function spinWordWheel() {
+            if (state.isSpinning) return;
+            state.isSpinning = true;
+            state.wheelTaskStep = 1;
+            state.studentSentence = '';
+
+            const randomIndex = Math.floor(Math.random() * WHEEL_WORDS.length);
+            const segmentAngle = 360 / WHEEL_WORDS.length;
+            const extraSpins = 360 * 5;
+            state.wheelRotation =
+                state.wheelRotation - (state.wheelRotation % 360) + extraSpins + (360 - randomIndex * segmentAngle - segmentAngle / 2);
+
+            const svg = document.getElementById('wheel-svg');
+            if (svg) svg.style.transform = `rotate(${state.wheelRotation}deg)`;
+
+            const btn = document.getElementById('spin-btn');
+            if (btn) btn.innerHTML = '<span>Spinning...</span>';
+
+            setTimeout(() => {
+                state.isSpinning = false;
+                const chosen = WHEEL_WORDS[randomIndex];
+                state.currentWordObj = chosen;
+                state.spunWordsHistory.add(chosen.word);
+                speakText(chosen.word);
+                awardXP(10);
+                renderApp();
+            }, 2650);
+        }
+
+        function setWheelStep(step) {
+            state.wheelTaskStep = step;
+            renderApp();
+        }
+
+        function completeWordTurn() {
+            awardXP(20, `word-mastered-${state.currentWordObj.word}`);
+            if (state.studentSentence.trim()) {
+                speakText(state.studentSentence.trim());
+            }
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 35, spread: 60, origin: { y: 0.7 } });
+            }
+            spinWordWheel();
+        }
+
+        // ----------------------------------------------------------------------------
+        // СЕКЦІЯ 3: REAL-LIFE GRAMMAR
+        // ----------------------------------------------------------------------------
+        function renderGrammarSection() {
+            const filtered = state.grammarFilter === 'all'
+                ? GRAMMAR_SCENARIOS
+                : GRAMMAR_SCENARIOS.filter(item => item.mode === state.grammarFilter);
+
+            const current = filtered[state.grammarIndex % filtered.length] || GRAMMAR_SCENARIOS[0];
+
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-white">🧭 Grammar in Real Context (Без нудних таблиць)</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">
+                                Тренуємо перехід від загального досвіду до деталей (<b>Present Perfect → Past Simple</b>) та мрії (<b>Second Conditional</b>).
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                            ${[
+                                { id: 'all', label: 'All Topics (4)' },
+                                { id: 'experience', label: 'Experience (Perf vs Past)' },
+                                { id: 'hypothetical', label: 'Dreams (2nd Cond)' }
+                            ].map(tab => `
+                                <button onclick="setGrammarFilter('${tab.id}')"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                                        state.grammarFilter === tab.id
+                                        ? 'bg-sky-600 text-white'
+                                        : 'text-slate-400 hover:text-white'
+                                    }">
+                                    ${tab.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                    ${current.badge}
+                                </span>
+                                <button onclick="speakText('${escapeQuotes(current.question)}')"
+                                    class="text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800 px-3 py-1.5 rounded-xl">
+                                    <i data-lucide="volume-2" class="w-4 h-4 text-sky-400"></i> Listen
+                                </button>
+                            </div>
+
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                                ${current.question}
+                            </h3>
+
+                            <div class="bg-sky-950/40 border border-sky-500/30 rounded-2xl p-4 flex items-start gap-3">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-sky-400 shrink-0 mt-0.5"></i>
+                                <p class="text-xs sm:text-sm text-sky-100 font-medium leading-relaxed">
+                                    ${current.formulaTip}
+                                </p>
+                            </div>
+
+                            <div>
+                                <button onclick="toggleGrammarStarters()"
+                                    class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2.5 flex items-center gap-1.5">
+                                    <span>💬 Sentence Starters (${state.showGrammarStarters ? 'сховати' : 'показати'}):</span>
+                                </button>
+                                ${state.showGrammarStarters ? `
+                                    <div class="space-y-2">
+                                        ${current.starters.map(st => `
+                                            <div onclick="speakText('${escapeQuotes(st.replace('...', ''))}')"
+                                                class="cursor-pointer p-3 rounded-xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 text-sm text-slate-200 flex items-center justify-between">
+                                                <span>“${st}”</span>
+                                                <i data-lucide="volume-2" class="w-4 h-4 text-slate-500"></i>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="pt-2 flex justify-between items-center">
+                                <span class="text-xs text-slate-500 font-bold">
+                                    Сценарій ${(state.grammarIndex % filtered.length) + 1} з ${filtered.length}
+                                </span>
+                                <button onclick="nextGrammarScenario(${current.id})"
+                                    class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center gap-2">
+                                    <span>Next Scenario (+20 XP)</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-2 text-amber-400 font-extrabold text-xs uppercase tracking-wider">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    <span>Quick Intuition Check (Без оцінок!)</span>
+                                </div>
+                                <p class="text-xs text-slate-400">${current.quickCheck.prompt}</p>
+                                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-base font-bold text-white leading-relaxed">
+                                    ${current.quickCheck.sentence}
+                                </div>
+
+                                <div class="space-y-2.5">
+                                    ${current.quickCheck.options.map((opt, idx) => {
+                                        const isChosen = state.grammarQuizAnswer === idx;
+                                        return `
+                                            <button onclick="answerGrammarQuiz(${idx}, ${opt.correct}, ${current.id})"
+                                                class="w-full p-3.5 rounded-xl border text-left text-sm font-bold transition ${
+                                                    isChosen
+                                                    ? (opt.correct
+                                                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200'
+                                                        : 'bg-amber-500/20 border-amber-500 text-amber-200')
+                                                    : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                }">
+                                                ${opt.text}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                ${state.grammarQuizAnswer !== null ? `
+                                    <div class="p-4 rounded-2xl text-xs leading-relaxed font-medium ${
+                                        current.quickCheck.options[state.grammarQuizAnswer].correct
+                                        ? 'bg-emerald-950/50 border border-emerald-500/30 text-emerald-200'
+                                        : 'bg-amber-950/50 border border-amber-500/30 text-amber-200'
+                                    }">
+                                        ${current.quickCheck.options[state.grammarQuizAnswer].explanation}
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-400">
+                                💡 <b>Лайфхак:</b> Не бійся зробити паузу на 3–5 секунд, щоб обрати правильний час дієслова. Це нормально для рівня B1!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setGrammarFilter(mode) {
+            state.grammarFilter = mode;
+            state.grammarIndex = 0;
+            state.grammarQuizAnswer = null;
+            renderApp();
+        }
+
+        function toggleGrammarStarters() {
+            state.showGrammarStarters = !state.showGrammarStarters;
+            renderApp();
+        }
+
+        function nextGrammarScenario(id) {
+            awardXP(20, `grammar-${id}`);
+            state.grammarIndex++;
+            state.grammarQuizAnswer = null;
+            renderApp();
+        }
+
+        function answerGrammarQuiz(idx, isCorrect, id) {
+            state.grammarQuizAnswer = idx;
+            if (isCorrect) awardXP(15, `g-quiz-${id}`);
+            renderApp();
+        }
+
+        // ----------------------------------------------------------------------------
+        // СЕКЦІЯ 4: SPEAKING SPRINT & CONFIDENCE TIMER
+        // ----------------------------------------------------------------------------
+        function renderFluencySection() {
+            const challenge = CHALLENGE_PROMPTS[state.challengeIndex];
+            const formattedSec = state.timerSeconds < 10 ? `0${state.timerSeconds}` : state.timerSeconds;
+
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-white">⚡ Speaking Sprint: 60 Seconds of Flow</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">
+                                Мета — говорити <b>60 секунд без зупинки на ідеальність</b>. Натискай на слова з колеса, коли вживаєш їх у мовленні!
+                            </p>
+                        </div>
+
+                        <div class="flex gap-2">
+                            ${CHALLENGE_PROMPTS.map((_, idx) => `
+                                <button onclick="selectChallengeTopic(${idx})"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                                        state.challengeIndex === idx
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-slate-800 text-slate-400 hover:text-white'
+                                    }">
+                                    Topic ${idx + 1}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+                            <div>
+                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                    ${challenge.topic}
+                                </span>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-3 leading-snug">
+                                    ${challenge.prompt}
+                                </h3>
+                            </div>
+
+                            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-2.5">
+                                    🎯 Bonus Words (Натисни на слово, коли скажеш його вголос — +10 XP за кожне):
+                                </div>
+                                <div class="flex flex-wrap gap-2.5">
+                                    ${challenge.targetWords.map(word => {
+                                        const isUsed = state.usedTargetWords.has(word);
+                                        return `
+                                            <button onclick="markTargetWordUsed('${escapeQuotes(word)}')"
+                                                class="px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 border transition ${
+                                                    isUsed
+                                                    ? 'bg-emerald-600 border-emerald-400 text-white shadow-md shadow-emerald-500/20'
+                                                    : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-500'
+                                                }">
+                                                <span>${word}</span>
+                                                <i data-lucide="${isUsed ? 'check-circle-2' : 'star'}" class="w-4 h-4 ${isUsed ? 'text-white' : 'text-slate-500'}"></i>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">
+                                    🧩 Structure Helpers (Обери структуру):
+                                </div>
+                                <div class="space-y-2">
+                                    ${challenge.starters.map(st => `
+                                        <div onclick="speakText('${escapeQuotes(st.replace('...', ''))}')"
+                                            class="cursor-pointer p-3 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 flex items-center justify-between">
+                                            <span>“${st}”</span>
+                                            <i data-lucide="volume-2" class="w-4 h-4 text-slate-500"></i>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1.5">
+                                    📝 Швидкі нотатки (можеш записати 3–4 ключових слова перед тим, як увімкнути таймер):
+                                </label>
+                                <input type="text" value="${escapeQuotes(state.notesScratchpad)}"
+                                    oninput="state.notesScratchpad = this.value"
+                                    placeholder="Наприклад: 1) pineapple on pizza  2) overrated  3) sweet + salty = weird..."
+                                    class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none px-4 py-3 text-sm text-white placeholder-slate-600" />
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 bg-gradient-to-b from-slate-900 to-emerald-950/30 border border-slate-800 rounded-3xl p-6 flex flex-col items-center justify-between text-center">
+                            <div class="w-full">
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Speaking Flow Timer</span>
+                                </div>
+                            </div>
+
+                            <div class="my-6">
+                                <div id="timer-digits" class="text-6xl font-black tracking-tight text-white tabular-nums">
+                                    00:${formattedSec}
+                                </div>
+                                <p id="timer-status" class="text-xs text-slate-400 mt-2">
+                                    ${state.timerRunning
+                                        ? 'Keep going! Не зупиняйся, якщо забула слово — поясни іншими словами!'
+                                        : state.timerSeconds === 0
+                                        ? '🎉 Awesome! Ти протрималась цілу хвилину!'
+                                        : 'Натисни Start, коли будеш готова говорити'}
+                                </p>
+                            </div>
+
+                            <div class="w-full space-y-2.5">
+                                <button onclick="toggleFluencyTimer()"
+                                    class="w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition ${
+                                        state.timerRunning
+                                        ? 'bg-amber-500 text-slate-950'
+                                        : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20'
+                                    }">
+                                    <i data-lucide="${state.timerRunning ? 'pause' : 'play'}" class="w-4 h-4"></i>
+                                    <span>${state.timerRunning ? 'Pause Timer' : 'Start 60s Speaking'}</span>
+                                </button>
+
+                                <button onclick="resetFluencyTimer()"
+                                    class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                    <span>Reset Timer</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectChallengeTopic(idx) {
+            clearInterval(state.timerInterval);
+            state.challengeIndex = idx;
+            state.timerRunning = false;
+            state.timerSeconds = 60;
+            state.usedTargetWords.clear();
+            renderApp();
+        }
+
+        function markTargetWordUsed(word) {
+            if (!state.usedTargetWords.has(word)) {
+                state.usedTargetWords.add(word);
+                awardXP(10);
+                renderApp();
+            }
+        }
+
+        function toggleFluencyTimer() {
+            if (state.timerRunning) {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+                renderApp();
+            } else {
+                if (state.timerSeconds === 0) state.timerSeconds = 60;
+                state.timerRunning = true;
+                renderApp();
+
+                state.timerInterval = setInterval(() => {
+                    state.timerSeconds--;
+                    const digitsEl = document.getElementById('timer-digits');
+                    if (digitsEl) {
+                        const sec = state.timerSeconds < 10 ? `0${state.timerSeconds}` : state.timerSeconds;
+                        digitsEl.textContent = `00:${sec}`;
+                    }
+                    if (state.timerSeconds <= 0) {
+                        clearInterval(state.timerInterval);
+                        state.timerRunning = false;
+                        awardXP(25);
+                        if (typeof confetti === 'function') {
+                            confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+                        }
+                        renderApp();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetFluencyTimer() {
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+            state.timerSeconds = 60;
+            renderApp();
+        }
+
+        // ============================================================================
+        // 6. ЗАПУСК ДОДАТКУ
+        // ============================================================================
+        window.onload = function () {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+            updateHeaderTabs();
+            renderApp();
+        };
+    </script>
+</body>
+</html>
